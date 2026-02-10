@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct jhioiouhguiApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
