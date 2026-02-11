@@ -10,6 +10,8 @@ import CoreLocation
 import Foundation
 import Combine
 
+// i never ended up using this
+
 class LocationManager {
     var manager = CLLocationManager()
     

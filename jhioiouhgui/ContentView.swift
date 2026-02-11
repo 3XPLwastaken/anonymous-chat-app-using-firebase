@@ -18,8 +18,15 @@ struct ContentView: View {
     
     static var color = Color.green
     
+    
     @State var msgText : String = ""
     @State var messages : [MessageData] = []
+    
+    @State var messageData : MessageData = MessageData(message: "temporary")
+    
+    @State var editMessage = ""
+    @State var showEditting = false
+    
     
     
     var body: some View {
@@ -69,9 +76,12 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     //Message()
                     //Message()
-                    ForEach(messages, id: \.timeSinceEPOCH) { message in
+                    ForEach(messages, id: \.id) { message in
                         Message(
-                            messageData: message
+                            messageData: message,
+                            showEdit: $showEditting,
+                            msgData: $messageData,
+                            editMessage: $editMessage
                         )
                     }
                     
@@ -161,18 +171,30 @@ struct ContentView: View {
             
             //.background(.red)
             
-        }.ignoresSafeArea(.container, edges: .all)
+            }
+            .alert("Edit your message below.", isPresented: $showEditting) {
+                TextField("new message here", text: $editMessage)
+
+                Button("Cancel", role: .cancel) { }
+
+                Button("Confirm") {
+                    messageData.message = editMessage
+                    messageData.saveToFirestore()
+                }
+            }
+            .ignoresSafeArea(.container, edges: .all)
             .onAppear() {
                 // LOAD IN THE DATA!!!
                 ContentView.ref.child("messages").observe(.childAdded, with: { (snapshot) in
                     
                     if let yar = snapshot.value as? [String:Any] {
+                        //MessageData(key: UUID().uuidString, dict: yar)
                         messages.append(
-                            MessageData(key: UUID().uuidString, dict: yar)
+                            MessageData(key: snapshot.key, dict: yar)
                         )
                         
                         // sort messages
-                        for i in 0..<messages.count {
+                        for _ in 0..<messages.count {
                             for j in 0..<messages.count - 1 {
                                 if messages[j].timeSinceEPOCH > messages[j + 1].timeSinceEPOCH {
                                     let temp = messages[j]
@@ -184,11 +206,11 @@ struct ContentView: View {
                     }
                 })
                 
-                ContentView.ref.child("students").observe(.childChanged) { snapshot in
+                ContentView.ref.child("messages").observe(.childChanged) { snapshot in
                     print("CHANGE!!!")
                 
                     for i in 0..<messages.count {
-                        if messages[i].key == snapshot.key {
+                        if messages[i].timeSinceEPOCH == (snapshot.value as? [String:Any] ?? [:])["time"] as! Double {
                             messages.remove(at: i)
                             print("OK i remove index: \(i)")
                             break
@@ -196,9 +218,22 @@ struct ContentView: View {
                     }
                 
                     if let yar = snapshot.value as? [String:Any] {
+                        //MessageData(key: UUID().uuidString, dict: yar)
                         messages.append(
-                            MessageData(key: UUID().uuidString, dict: yar)
+                            MessageData(key: snapshot.key, dict: yar)
                         )
+                    }
+                    
+                    
+                    // re-sort messages
+                    for _ in 0..<messages.count {
+                        for j in 0..<messages.count - 1 {
+                            if messages[j].timeSinceEPOCH > messages[j + 1].timeSinceEPOCH {
+                                let temp = messages[j]
+                                messages[j] = messages[j + 1]
+                                messages[j + 1] = temp
+                            }
+                        }
                     }
                 }
             }

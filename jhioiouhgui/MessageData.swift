@@ -28,6 +28,7 @@ struct MessageData : Identifiable {
     
     init(key : String, dict: [String:Any]) {
         id = UUID()
+        self.key = key
         
         self.message = (dict["msg"] as? String) ?? "i failed to load"
         self.geoLocation = (dict["geoLoc"] as? [Double]) ?? [0.0, 0.0]
@@ -44,6 +45,9 @@ struct MessageData : Identifiable {
                 "time" : timeSinceEPOCH
             ]
         )
+        
+        print("saved" )
+        
     }
     
     func deleteFromFirebase() {

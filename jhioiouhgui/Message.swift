@@ -10,6 +10,12 @@ import SwiftUI
 struct Message: View {
     let messageData: MessageData
     @State private var fontSize: CGFloat = 20
+    
+    @Binding var showEdit : Bool
+    @Binding var msgData : MessageData
+    @Binding var editMessage : String
+    
+    //msgData
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,7 +28,7 @@ struct Message: View {
             // :(
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Anonymous")//(messageData.username)
+                    Text("Username")//(messageData.username)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.green.mix(with: .black, by: 0.8))
 
@@ -32,16 +38,28 @@ struct Message: View {
                     
                     // make this work
                     VStack {
-                        Text("3000 years ago")
+                        /*Text("3000 years ago")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .bold()
+                            .bold()*/
+                        
+                        
                         
                         /*Text("10 seconds left")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .foregroundStyle(.red)
                             .bold()*/
+                        
+                        Button() {
+                            
+                            msgData = messageData
+                            editMessage = messageData.message
+                            showEdit = true
+                            
+                        } label: {
+                            Image(systemName: "pencil.line")
+                        }
                     }
                 }
                 
